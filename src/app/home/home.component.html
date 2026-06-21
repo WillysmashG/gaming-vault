@@ -10,7 +10,7 @@
 
     <div class="search-block">
       <span class="search-icon">🔍</span>
-      <input type="search" placeholder="Buscar productos..." />
+      <input type="search" placeholder="Buscar productos..." [value]="searchTerm" (input)="setSearchTerm($event)" />
     </div>
 
     <div class="top-actions">
@@ -28,7 +28,7 @@
 
   <section class="catalog-panel">
     <div class="catalog-top">
-      <p class="catalog-count">20 de 20 productos</p>
+      <p class="catalog-count">{{ filteredProducts.length }} de {{ products.length }} productos</p>
       <div class="catalog-sort">
         <label>Ordenar:</label>
         <select>
@@ -38,11 +38,14 @@
     </div>
 
     <div class="category-list">
-      <button *ngFor="let category of categories" type="button" [class.active]="category === 'Todos'">{{ category }}</button>
+      <button *ngFor="let category of categories" type="button" [class.active]="category === selectedCategory" (click)="selectCategory(category)">{{ category }}</button>
     </div>
 
-    <div class="product-grid">
-      <article *ngFor="let product of products" class="product-card" [ngClass]="product.colorClass" (click)="openProduct(product)">
+    <div *ngIf="loading" class="loading-state">Cargando productos...</div>
+    <div *ngIf="!loading && products.length === 0" class="empty-state">No hay productos disponibles.</div>
+    <div *ngIf="!loading && products.length > 0 && filteredProducts.length === 0" class="empty-state">No hay productos en la categoría seleccionada.</div>
+    <div *ngIf="!loading && filteredProducts.length > 0" class="product-grid">
+      <article *ngFor="let product of filteredProducts" class="product-card" [ngClass]="product.colorClass" (click)="openProduct(product)">
         <span class="product-badge" *ngIf="product.badge">{{ product.badge }}</span>
         <div class="product-image"></div>
         <div class="product-info">

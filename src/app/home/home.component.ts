@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CartComponent } from '../cart/cart.component';
 import { CartService, CartItem } from '../services/cart.service';
+import { SupabaseService } from '../services/supabase.service';
 
 interface Product {
   id: number;
@@ -27,7 +28,7 @@ interface Product {
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
   categories = ['Todos', 'Consolas', 'Controles', 'Accesorios', 'Tarjetas Regalo', 'Videojuegos'];
   sortOptions = [
     { value: 'name', label: 'Nombre A-Z' },
@@ -36,71 +37,76 @@ export class HomeComponent {
 
   selectedProduct: Product | null = null;
   quantity = 1;
+  selectedCategory = 'Todos';
+  searchTerm = '';
 
-  products: Product[] = [
-    {
-      id: 1,
-      title: 'Audífonos Gamer Inalámbricos',
-      category: 'Controles',
-      badge: 'OFERTA',
-      price: '$89.99',
-      oldPrice: '$119.99',
-      rating: '4.5',
-      reviews: '1876',
-      stock: '14 en stock',
-      label: 'Multi-plataforma',
-      colorClass: 'card-1',
-      description: 'Audífonos gaming inalámbricos con sonido envolvente 7.1 virtual, micrófono con cancelación de ruido y RGB personalizable. Compatibles con PS5, Xbox, PC y Switch. Batería de 20 horas continuas.',
-      features: [
-        'Sonido 7.1 Virtual',
-        'Micrófono con ANC',
-        'RGB personalizable',
-        'Batería 20h',
-        'Multi-plataforma'
-      ]
-    },
-    {
-      id: 2,
-      title: 'Base de Carga para PS5',
-      category: 'Accesorios',
-      price: '$29.99',
-      rating: '4.4',
-      reviews: '654',
-      stock: '20 en stock',
-      label: 'PlayStation',
-      colorClass: 'card-2',
-      description: 'Base de carga rápida para controladores PS5 DualSense. Diseño compacto con LED indicador de estado y protección de sobrecarga.',
-      features: [
-        'Carga rápida',
-        'LED indicador',
-        'Protección sobrecarga',
-        'Diseño compacto',
-        'Garantía 2 años'
-      ]
-    },
-    {
-      id: 3,
-      title: 'Call of Duty: Black Ops 7',
-      category: 'Videojuegos',
-      badge: 'NUEVO',
-      price: '$69.99',
-      rating: '4.5',
-      reviews: '9823',
-      stock: '38 en stock',
-      label: 'Multi-plataforma',
-      colorClass: 'card-3',
-      description: 'El último título de la franquicia Call of Duty con campaña épica, multijugador adictivo y modo zombies mejorado. Compatible con todas las consolas modernas.',
-      features: [
-        'Campaña completa',
-        'Multijugador en línea',
-        'Modo zombies',
-        'Gráficos ultra HD',
-        'Soporte 4K'
-      ]
-    },
-  ];
+  // Productos cargados desde Supabase
+  products: Product[] = [];
+  loading = true;
 
-  constructor(private cartService: CartService) {}
+  constructor(private cartService: CartService, private supabase: SupabaseService) {}
+
+  get filteredProducts(): Product[] {
+    const normalizedTerm = this.searchTerm.trim().toLowerCase();
+    return this.products.filter((product) => {
+      const matchesCategory = this.selectedCategory === 'Todos' || product.category === this.selectedCategory;
+      const matchesSearch = !normalizedTerm || [
+        product.title,
+        product.category,
+        product.description,
+        product.label
+      ].some((field) => field?.toLowerCase().includes(normalizedTerm));
+      return matchesCategory && matchesSearch;
+    });
+  }
+
+  selectCategory(category: string) {
+    this.selectedCategory = category;
+  }
+
+  setSearchTerm(event: Event) {
+    const input = event.target as HTMLInputElement | null;
+    this.searchTerm = input?.value ?? '';
+  }
+
+  ngOnInit(): void {
+    // Si prefieres mantener los productos en local como fallback, puedes
+    // comentar la llamada a Supabase y usar el arreglo `products` definido.
+    this.loadProductsFromSupabase();
+  }
+
+  async loadProductsFromSupabase() {
+    this.loading = true;
+    try {
+      const data = await this.supabase.getProducts();
+      if (Array.isArray(data) && data.length) {
+        // Mapear campos si es necesario para mantener la interfaz local
+        this.products = data.map((p: any) => ({
+          id: p.id,
+          title: p.title || p.name,
+          category: p.category,
+          badge: p.badge,
+          price: p.price,
+          oldPrice: p.old_price || p.oldPrice,
+          rating: p.rating ? String(p.rating) : '0',
+          reviews: p.reviews ? String(p.reviews) : '0',
+          stock: p.stock || 'Disponible',
+          label: p.label,
+          colorClass: p.color_class || 'card-1',
+          description: p.description,
+          features: p.features || []
+        }));
+      } else {
+        this.products = [];
+        console.warn('No se encontraron productos en Supabase.');
+      }
+    } catch (err) {
+      console.error('Error cargando productos desde Supabase', err);
+      this.products = [];
+    } finally {
+      this.loading = false;
+    }
+  }
 
   openProduct(product: Product) {
     this.selectedProduct = product;
