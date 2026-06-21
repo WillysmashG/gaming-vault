@@ -1,0 +1,12 @@
+<section class="dashboard">
+  <h2>Panel de usuario</h2>
+  <ng-container *ngIf="user$ | async as user; else anonymous">
+    <p>Bienvenido, <strong>{{ user.name }}</strong>.</p>
+    <p>Correo: <strong>{{ user.email }}</strong></p>
+    <p>Tu sesión está activa.</p>
+  </ng-container>
+
+  <ng-template #anonymous>
+    <p>No se encontró ningún usuario autenticado.</p>
+  </ng-template>
+</section>

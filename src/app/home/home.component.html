@@ -1,0 +1,123 @@
+<div class="home-shell">
+  <header class="home-header">
+    <div class="brand">
+      <span class="brand-icon">🎮</span>
+      <div class="brand-copy">
+        <span>THE GAMING</span>
+        <strong>VAULT</strong>
+      </div>
+    </div>
+
+    <div class="search-block">
+      <span class="search-icon">🔍</span>
+      <input type="search" placeholder="Buscar productos..." />
+    </div>
+
+    <div class="top-actions">
+      <button class="button button-ghost" type="button">Filtros</button>
+      <a routerLink="/auth/login" class="button button-secondary">Ingresar</a>
+      <app-cart></app-cart>
+    </div>
+  </header>
+
+  <section class="hero-card">
+    <span class="hero-eyebrow">CATÁLOGO DIGITAL 2026</span>
+    <h1>THE GAMING <span>VAULT</span></h1>
+    <p class="hero-text">Consolas, controles, accesorios y videojuegos de última generación</p>
+  </section>
+
+  <section class="catalog-panel">
+    <div class="catalog-top">
+      <p class="catalog-count">20 de 20 productos</p>
+      <div class="catalog-sort">
+        <label>Ordenar:</label>
+        <select>
+          <option *ngFor="let option of sortOptions" [value]="option.value">{{ option.label }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="category-list">
+      <button *ngFor="let category of categories" type="button" [class.active]="category === 'Todos'">{{ category }}</button>
+    </div>
+
+    <div class="product-grid">
+      <article *ngFor="let product of products" class="product-card" [ngClass]="product.colorClass" (click)="openProduct(product)">
+        <span class="product-badge" *ngIf="product.badge">{{ product.badge }}</span>
+        <div class="product-image"></div>
+        <div class="product-info">
+          <span class="product-label">{{ product.label }}</span>
+          <h3>{{ product.title }}</h3>
+          <div class="product-rating">
+            <span>★ {{ product.rating }}</span>
+            <small>({{ product.reviews }})</small>
+          </div>
+          <p class="product-stock">{{ product.stock }}</p>
+          <div class="product-footer">
+            <div class="product-price">
+              <strong>{{ product.price }}</strong>
+              <small *ngIf="product.oldPrice">{{ product.oldPrice }}</small>
+            </div>
+            <button class="button button-ghost" type="button">Agregar</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<!-- Modal de detalle de producto -->
+<div *ngIf="selectedProduct" class="modal-overlay" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="modal-close" type="button" (click)="closeModal()">✕</button>
+
+    <div class="modal-grid">
+      <!-- Imagen del producto -->
+      <div class="modal-image" [ngClass]="selectedProduct.colorClass"></div>
+
+      <!-- Info del producto -->
+      <div class="modal-info">
+        <div class="modal-header">
+          <span class="modal-category">{{ selectedProduct.label }} · {{ selectedProduct.category }}</span>
+          <h2>{{ selectedProduct.title }}</h2>
+        </div>
+
+        <div class="modal-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-text">{{ selectedProduct.rating }} · {{ selectedProduct.reviews }} reseñas</span>
+        </div>
+
+        <div class="modal-pricing">
+          <div class="price-group">
+            <strong class="price">{{ selectedProduct.price }}</strong>
+            <span *ngIf="selectedProduct.oldPrice" class="old-price">{{ selectedProduct.oldPrice }}</span>
+            <span *ngIf="selectedProduct.oldPrice" class="discount">-25%</span>
+          </div>
+        </div>
+
+        <p class="modal-description">{{ selectedProduct.description }}</p>
+
+        <div class="modal-features">
+          <span class="features-label">Características:</span>
+          <ul>
+            <li *ngFor="let feature of selectedProduct.features">{{ feature }}</li>
+          </ul>
+        </div>
+
+        <div class="modal-stock">
+          <span class="stock-icon">📦</span>
+          <span class="stock-text">{{ selectedProduct.stock }}</span>
+        </div>
+
+        <div class="modal-actions">
+          <div class="quantity-control">
+            <button type="button" (click)="decreaseQty()">−</button>
+            <input type="number" [value]="quantity" readonly />
+            <button type="button" (click)="increaseQty()">+</button>
+          </div>
+          <button class="button button-primary" type="button" (click)="addToCart()">Agregar al carrito</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

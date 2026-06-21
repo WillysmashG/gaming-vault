@@ -1,0 +1,67 @@
+<div class="cart-wrapper">
+  <button class="cart-button" type="button" (click)="toggleCart()">
+    🛒 Carrito
+    <span *ngIf="cartItems.length > 0" class="cart-badge">{{ cartItems.length }}</span>
+  </button>
+
+  <div *ngIf="isOpen" class="cart-panel">
+    <div class="cart-header">
+      <h2>🛒 Carrito</h2>
+      <span *ngIf="cartItems.length > 0" class="cart-count">{{ cartItems.length }} artículo<span *ngIf="cartItems.length !== 1">s</span></span>
+      <button class="cart-close" type="button" (click)="closeCart()">✕</button>
+    </div>
+
+    <div class="cart-content">
+      <ng-container *ngIf="cartItems.length === 0; else hasItems">
+        <div class="cart-empty">
+          <span class="empty-icon">🛒</span>
+          <p class="empty-title">Tu carrito está vacío</p>
+          <p class="empty-text">Agrega productos para comenzar</p>
+        </div>
+      </ng-container>
+
+      <ng-template #hasItems>
+        <div class="cart-items">
+          <div *ngFor="let item of cartItems" class="cart-item" [ngClass]="item.colorClass">
+            <div class="item-image"></div>
+            <div class="item-details">
+              <h3>{{ item.title }}</h3>
+              <span class="item-category">{{ item.label }}</span>
+              <span class="item-price">{{ item.price }}</span>
+            </div>
+            <div class="item-controls">
+              <div class="quantity-group">
+                <button type="button" (click)="updateQuantity(item.id, item.quantity - 1)">−</button>
+                <input type="number" [value]="item.quantity" readonly />
+                <button type="button" (click)="updateQuantity(item.id, item.quantity + 1)">+</button>
+              </div>
+              <button class="delete-btn" type="button" (click)="removeItem(item.id)">🗑️</button>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </div>
+
+    <ng-container *ngIf="cartItems.length > 0">
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>Subtotal ({{ cartItems.length }} artículo<span *ngIf="cartItems.length !== 1">s</span>)</span>
+          <span>${{ getSubtotal() }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Envío</span>
+          <span class="free-shipping">Gratis</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-total">
+          <span>Total</span>
+          <span>${{ getTotal() }}</span>
+        </div>
+      </div>
+
+      <button class="checkout-btn" type="button">💳 Proceder al pago</button>
+    </ng-container>
+  </div>
+</div>
+
+<div *ngIf="isOpen" class="cart-overlay" (click)="closeCart()"></div>

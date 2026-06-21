@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  max-width: 520px;
+  margin: 2rem auto;
+  padding: 1.6rem;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #d8d8d8;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+
+.dashboard h2 {
+  margin-top: 0;
+  font-size: 1.9rem;
+}
+
+.dashboard p {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.dashboard strong {
+  color: #202124;
+}
