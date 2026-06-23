@@ -290,3 +290,76 @@
     width: 100%;
   }
 }
+
+/* Mensaje de error del checkout */
+.checkout-error {
+  color: #ff5a5a;
+  font-size: 0.85rem;
+  text-align: center;
+  margin: 0 0 8px;
+}
+
+/* Pantalla de compra exitosa */
+.cart-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 16px;
+  gap: 6px;
+}
+
+/* Checkout: error y éxito */
+.checkout-error { color: #ff5a5a; font-size: 0.85rem; text-align: center; margin: 0 0 8px; }
+.cart-success { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 16px; gap: 6px; }
+
+/* Pantalla de medio de pago */
+.pay-total { text-align: center; font-size: 1rem; margin: 4px 0 14px; }
+.pay-methods { display: flex; gap: 8px; margin-bottom: 14px; }
+.pay-method { flex: 1; padding: 12px 6px; border: 1px solid #3a3a5a; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; font-size: 0.85rem; transition: all .15s; }
+.pay-method:hover { border-color: #7c5cff; }
+.pay-method.active { border-color: #7c5cff; background: rgba(124,92,255,.15); font-weight: bold; }
+.pay-form { display: flex; flex-direction: column; gap: 6px; }
+.pay-form label { font-size: 0.8rem; opacity: .8; }
+.pay-form input, .pay-form select { padding: 9px 10px; border-radius: 8px; border: 1px solid #3a3a5a; background: rgba(255,255,255,.05); color: inherit; }
+.pay-row { display: flex; gap: 10px; }
+.pay-row > div { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.pay-note { font-size: 0.78rem; opacity: .65; margin-top: 6px; }
+.pay-actions { display: flex; gap: 8px; padding: 12px 16px; }
+.pay-actions .button-ghost { flex: 0 0 auto; }
+.pay-actions .checkout-btn { flex: 1; }
+
+/* Checkout: error y éxito */
+.checkout-error { color: #ff5a5a; font-size: 0.85rem; text-align: center; margin: 0 0 8px; }
+.cart-success { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 16px; gap: 6px; }
+
+/* Botón ver historial */
+.historial-btn { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #3a3a5a; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; font-size: 0.85rem; }
+.historial-btn:hover { border-color: #7c5cff; }
+
+/* Pantalla de medio de pago */
+.pay-total { text-align: center; font-size: 1rem; margin: 4px 0 14px; }
+.pay-methods { display: flex; gap: 8px; margin-bottom: 14px; }
+.pay-method { flex: 1; padding: 12px 6px; border: 1px solid #3a3a5a; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; font-size: 0.85rem; transition: all .15s; }
+.pay-method:hover { border-color: #7c5cff; }
+.pay-method.active { border-color: #7c5cff; background: rgba(124,92,255,.15); font-weight: bold; }
+.pay-form { display: flex; flex-direction: column; gap: 6px; }
+.pay-form label { font-size: 0.8rem; opacity: .8; }
+.pay-form input, .pay-form select { padding: 9px 10px; border-radius: 8px; border: 1px solid #3a3a5a; background: rgba(255,255,255,.05); color: inherit; }
+.pay-row { display: flex; gap: 10px; }
+.pay-row > div { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.pay-note { font-size: 0.78rem; opacity: .65; margin-top: 6px; }
+.pay-actions { display: flex; gap: 8px; padding: 12px 16px; }
+.pay-actions .button-ghost { flex: 0 0 auto; }
+.pay-actions .checkout-btn { flex: 1; }
+
+/* Historial de compras */
+.order-list { display: flex; flex-direction: column; gap: 10px; }
+.order-card { border: 1px solid #3a3a5a; border-radius: 10px; padding: 12px; background: rgba(255,255,255,.04); }
+.order-top { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.order-date { font-size: 0.78rem; opacity: .65; }
+.order-items { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.order-item { display: flex; justify-content: space-between; font-size: 0.85rem; opacity: .9; }
+.order-bottom { display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #3a3a5a; }
+.order-method { font-size: 0.78rem; opacity: .7; }

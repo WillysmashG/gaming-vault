@@ -6,60 +6,199 @@
 
   <div *ngIf="isOpen" class="cart-panel">
     <div class="cart-header">
-      <h2>🛒 Carrito</h2>
-      <span *ngIf="cartItems.length > 0" class="cart-count">{{ cartItems.length }} artículo<span *ngIf="cartItems.length !== 1">s</span></span>
+      <h2 *ngIf="etapa === 'carrito'">🛒 Carrito</h2>
+      <h2 *ngIf="etapa === 'pago'">💳 Medio de pago</h2>
+      <h2 *ngIf="etapa === 'exito'">✅ Compra exitosa</h2>
+      <h2 *ngIf="etapa === 'historial'">📋 Mis compras</h2>
       <button class="cart-close" type="button" (click)="closeCart()">✕</button>
     </div>
 
-    <div class="cart-content">
-      <ng-container *ngIf="cartItems.length === 0; else hasItems">
-        <div class="cart-empty">
-          <span class="empty-icon">🛒</span>
-          <p class="empty-title">Tu carrito está vacío</p>
-          <p class="empty-text">Agrega productos para comenzar</p>
-        </div>
-      </ng-container>
+    <!-- ETAPA 1: CARRITO -->
+    <ng-container *ngIf="etapa === 'carrito'">
+      <div class="cart-content">
+        <button class="historial-btn" type="button" (click)="verHistorial()">📋 Ver mis compras</button>
 
-      <ng-template #hasItems>
-        <div class="cart-items">
-          <div *ngFor="let item of cartItems" class="cart-item" [ngClass]="item.colorClass">
-            <div class="item-image"></div>
-            <div class="item-details">
-              <h3>{{ item.title }}</h3>
-              <span class="item-category">{{ item.label }}</span>
-              <span class="item-price">{{ item.price }}</span>
-            </div>
-            <div class="item-controls">
-              <div class="quantity-group">
-                <button type="button" (click)="updateQuantity(item.id, item.quantity - 1)">−</button>
-                <input type="number" [value]="item.quantity" readonly />
-                <button type="button" (click)="updateQuantity(item.id, item.quantity + 1)">+</button>
+        <ng-container *ngIf="cartItems.length === 0; else hasItems">
+          <div class="cart-empty">
+            <span class="empty-icon">🛒</span>
+            <p class="empty-title">Tu carrito está vacío</p>
+            <p class="empty-text">Agrega productos para comenzar</p>
+          </div>
+        </ng-container>
+
+        <ng-template #hasItems>
+          <div class="cart-items">
+            <div *ngFor="let item of cartItems" class="cart-item" [ngClass]="item.colorClass">
+              <div class="item-image"></div>
+              <div class="item-details">
+                <h3>{{ item.title }}</h3>
+                <span class="item-category">{{ item.label }}</span>
+                <span class="item-price">{{ item.price | cop }}</span>
               </div>
-              <button class="delete-btn" type="button" (click)="removeItem(item.id)">🗑️</button>
+              <div class="item-controls">
+                <div class="quantity-group">
+                  <button type="button" (click)="updateQuantity(item.id, item.quantity - 1)">−</button>
+                  <input type="number" [value]="item.quantity" readonly />
+                  <button type="button" (click)="updateQuantity(item.id, item.quantity + 1)">+</button>
+                </div>
+                <button class="delete-btn" type="button" (click)="removeItem(item.id)">🗑️</button>
+              </div>
             </div>
           </div>
-        </div>
-      </ng-template>
-    </div>
-
-    <ng-container *ngIf="cartItems.length > 0">
-      <div class="cart-summary">
-        <div class="summary-row">
-          <span>Subtotal ({{ cartItems.length }} artículo<span *ngIf="cartItems.length !== 1">s</span>)</span>
-          <span>${{ getSubtotal() }}</span>
-        </div>
-        <div class="summary-row">
-          <span>Envío</span>
-          <span class="free-shipping">Gratis</span>
-        </div>
-        <div class="summary-divider"></div>
-        <div class="summary-total">
-          <span>Total</span>
-          <span>${{ getTotal() }}</span>
-        </div>
+        </ng-template>
       </div>
 
-      <button class="checkout-btn" type="button">💳 Proceder al pago</button>
+      <ng-container *ngIf="cartItems.length > 0">
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Subtotal ({{ cartItems.length }} artículo<span *ngIf="cartItems.length !== 1">s</span>)</span>
+            <span>${{ getSubtotal() }} COP</span>
+          </div>
+          <div class="summary-row">
+            <span>Envío</span>
+            <span class="free-shipping">Gratis</span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-total">
+            <span>Total</span>
+            <span>${{ getTotal() }} COP</span>
+          </div>
+        </div>
+
+        <p *ngIf="checkoutError" class="checkout-error">{{ checkoutError }}</p>
+        <button class="checkout-btn" type="button" (click)="irAPago()">💳 Proceder al pago</button>
+      </ng-container>
+    </ng-container>
+
+    <!-- ETAPA 2: MEDIO DE PAGO -->
+    <ng-container *ngIf="etapa === 'pago'">
+      <div class="cart-content">
+        <p class="pay-total">Total a pagar: <strong>${{ getTotal() }} COP</strong></p>
+
+        <div class="pay-form" style="margin-bottom:16px;">
+          <h3 style="font-size:0.95rem;margin:0 0 8px;">📍 Datos de envío</h3>
+
+          <label>Departamento</label>
+          <select [(ngModel)]="envioDepartamento" name="envioDepartamento" (change)="onDepartamentoChange()">
+            <option value="">Selecciona departamento</option>
+            <option *ngFor="let dep of listaDepartamentos" [value]="dep">{{ dep }}</option>
+          </select>
+
+          <label>Ciudad</label>
+          <select [(ngModel)]="envioCiudad" name="envioCiudad" [disabled]="!envioDepartamento">
+            <option value="">Selecciona ciudad</option>
+            <option *ngFor="let ciudad of ciudadesDisponibles" [value]="ciudad">{{ ciudad }}</option>
+          </select>
+
+          <label>Dirección</label>
+          <input type="text" [(ngModel)]="envioDireccion" name="envioDireccion" placeholder="Calle 123 # 45-67, apto 801" />
+
+          <label>Teléfono de contacto</label>
+          <input type="tel" [(ngModel)]="envioTelefono" name="envioTelefono" placeholder="300 123 4567" />
+        </div>
+
+        <div class="pay-methods">
+          <button type="button" class="pay-method" [class.active]="metodoPago === 'pse'" (click)="seleccionarMetodo('pse')">🏦 PSE</button>
+          <button type="button" class="pay-method" [class.active]="metodoPago === 'tarjeta'" (click)="seleccionarMetodo('tarjeta')">💳 Tarjeta</button>
+          <button type="button" class="pay-method" [class.active]="metodoPago === 'efectivo'" (click)="seleccionarMetodo('efectivo')">💵 Efectivo</button>
+        </div>
+
+        <div *ngIf="metodoPago === 'pse'" class="pay-form">
+          <label>Tipo de persona</label>
+          <select [(ngModel)]="pseTipoPersona" name="pseTipoPersona">
+            <option value="natural">Persona natural</option>
+            <option value="juridica">Persona jurídica</option>
+          </select>
+          <label>Banco</label>
+          <select [(ngModel)]="pseBanco" name="pseBanco">
+            <option value="">Selecciona tu banco</option>
+            <option *ngFor="let banco of bancos" [value]="banco">{{ banco }}</option>
+          </select>
+          <p class="pay-note">Serás redirigido a tu banco para autorizar el pago (simulado).</p>
+        </div>
+
+        <div *ngIf="metodoPago === 'tarjeta'" class="pay-form">
+          <label>Número de tarjeta</label>
+          <input type="text" [(ngModel)]="tarjetaNumero" name="tarjetaNumero" placeholder="1234 5678 9012 3456" maxlength="19" />
+          <label>Nombre en la tarjeta</label>
+          <input type="text" [(ngModel)]="tarjetaNombre" name="tarjetaNombre" placeholder="Como aparece en la tarjeta" />
+          <div class="pay-row">
+            <div>
+              <label>Vence</label>
+              <input type="text" [(ngModel)]="tarjetaVence" name="tarjetaVence" placeholder="MM/AA" maxlength="5" />
+            </div>
+            <div>
+              <label>CVV</label>
+              <input type="password" [(ngModel)]="tarjetaCvv" name="tarjetaCvv" placeholder="123" maxlength="4" />
+            </div>
+          </div>
+          <p class="pay-note">Pago con tarjeta crédito/débito (simulado).</p>
+        </div>
+
+        <div *ngIf="metodoPago === 'efectivo'" class="pay-form">
+          <p class="pay-note">Pagarás en efectivo contra entrega. Se generará un código de pago (simulado).</p>
+        </div>
+
+        <p *ngIf="checkoutError" class="checkout-error">{{ checkoutError }}</p>
+      </div>
+
+      <div class="pay-actions">
+        <button class="button button-ghost" type="button" (click)="volverAlCarrito()">← Volver</button>
+        <button class="checkout-btn" type="button" (click)="confirmarPago()">Pagar ${{ getTotal() }} COP</button>
+      </div>
+    </ng-container>
+
+    <!-- ETAPA 3: ÉXITO -->
+    <ng-container *ngIf="etapa === 'exito'">
+      <div class="cart-content">
+        <div class="cart-success">
+          <span class="empty-icon">✅</span>
+          <p class="empty-title">¡Compra exitosa!</p>
+          <p class="empty-text">Tu pedido <strong>#{{ orderNumber }}</strong> ha sido confirmado.</p>
+          <p class="empty-text">Total pagado: <strong>${{ orderTotal }} COP</strong></p>
+          <p class="empty-text">Medio de pago: <strong>{{ metodoPago | uppercase }}</strong></p>
+          <button class="checkout-btn" type="button" (click)="verHistorial()">Ver mis compras</button>
+          <button class="historial-btn" type="button" (click)="seguirComprando()">Seguir comprando</button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ETAPA 4: HISTORIAL DE COMPRAS -->
+    <ng-container *ngIf="etapa === 'historial'">
+      <div class="cart-content">
+        <ng-container *ngIf="historial.length === 0; else hasOrders">
+          <div class="cart-empty">
+            <span class="empty-icon">📋</span>
+            <p class="empty-title">Aún no tienes compras</p>
+            <p class="empty-text">Tus pedidos aparecerán aquí</p>
+          </div>
+        </ng-container>
+
+        <ng-template #hasOrders>
+          <div class="order-list">
+            <div *ngFor="let order of historial" class="order-card">
+              <div class="order-top">
+                <strong>#{{ order.orderNumber }}</strong>
+                <span class="order-date">{{ order.date }}</span>
+              </div>
+              <div class="order-items">
+                <div *ngFor="let item of order.items" class="order-item">
+                  <span>{{ item.title }}</span>
+                  <span>x{{ item.quantity }}</span>
+                </div>
+              </div>
+              <div class="order-bottom">
+                <span class="order-method">{{ order.metodoPago | uppercase }}</span>
+                <strong>${{ order.total }} COP</strong>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="pay-actions">
+        <button class="button button-ghost" type="button" (click)="volverAlCarrito()">← Volver al carrito</button>
+      </div>
     </ng-container>
   </div>
 </div>

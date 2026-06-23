@@ -14,6 +14,9 @@ export interface CartItem {
   providedIn: 'root',
 })
 export class CartService {
+  // Tasa de cambio USD -> COP (debe coincidir con cop.pipe.ts)
+  private readonly rateCOP = 4100;
+
   private cartItems = new BehaviorSubject<CartItem[]>([]);
   cartItems$: Observable<CartItem[]> = this.cartItems.asObservable();
 
@@ -48,9 +51,14 @@ export class CartService {
 
   getCartTotal(): number {
     return this.cartItems.value.reduce((total: number, item: CartItem) => {
-      const price = parseFloat(item.price.replace('$', ''));
+      const price = parseFloat(item.price.replace(/[^0-9.]/g, '')) || 0;
       return total + price * item.quantity;
     }, 0);
+  }
+
+  // Total convertido a pesos colombianos
+  getCartTotalCOP(): number {
+    return Math.round(this.getCartTotal() * this.rateCOP);
   }
 
   getCartItemCount(): Observable<number> {

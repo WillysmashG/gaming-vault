@@ -30,3 +30,65 @@ a {
 ::selection {
   background: rgba(69, 103, 255, 0.35);
 }
+
+/* ============================================
+   ARREGLO DE CONTRASTE — fondo/letra blancos
+   ============================================ */
+
+/* Selects y sus opciones (lista de bancos, etc.) */
+select {
+  background-color: #11132a !important;
+  color: #eef2ff !important;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  outline: none;
+}
+
+/* Las opciones del desplegable (aquí estaba el fondo blanco) */
+select option {
+  background-color: #11132a !important;
+  color: #eef2ff !important;
+}
+
+/* Inputs de texto, número, password, etc. */
+input[type="text"],
+input[type="number"],
+input[type="password"],
+input[type="email"],
+input[type="search"],
+input[type="date"] {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #eef2ff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  outline: none;
+}
+
+input::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Botones genéricos sin estilo propio (Volver, etc.) */
+button {
+  color: #eef2ff;
+}
+
+/* Botón "Volver" / ghost */
+.button-ghost {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #cdd7ff !important;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.button-ghost:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Checkbox visible */
+input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #7c5cff;
+}

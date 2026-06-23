@@ -14,11 +14,42 @@
     </div>
 
     <div class="top-actions">
-      <button class="button button-ghost" type="button">Filtros</button>
-      <a routerLink="/auth/login" class="button button-secondary">Ingresar</a>
+      <button class="button button-ghost" type="button" [class.active]="showFilters" (click)="toggleFilters()">⚙️ Filtros</button>
+      <ng-container *ngIf="currentUser$ | async as user; else loginBtn">
+        <span class="button button-ghost">Hola, {{ user.name }}</span>
+        <button class="button button-secondary" type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+      </ng-container>
+      <ng-template #loginBtn>
+        <a routerLink="/auth/login" class="button button-secondary">Ingresar</a>
+      </ng-template>
       <app-cart></app-cart>
     </div>
   </header>
+
+  <!-- Panel de búsqueda avanzada -->
+  <section *ngIf="showFilters" class="filters-panel">
+    <div class="filter-group">
+      <label>Precio mínimo</label>
+      <input type="number" [(ngModel)]="precioMin" placeholder="0" min="0" />
+    </div>
+    <div class="filter-group">
+      <label>Precio máximo</label>
+      <input type="number" [(ngModel)]="precioMax" placeholder="Sin límite" min="0" />
+    </div>
+    <div class="filter-group">
+      <label>Calificación mínima</label>
+      <select [(ngModel)]="ratingMin">
+        <option [ngValue]="0">Todas</option>
+        <option [ngValue]="3">★ 3 o más</option>
+        <option [ngValue]="4">★ 4 o más</option>
+        <option [ngValue]="4.5">★ 4.5 o más</option>
+      </select>
+    </div>
+    <div class="filter-check">
+      <label><input type="checkbox" [(ngModel)]="soloOfertas" /> Solo ofertas</label>
+    </div>
+    <button class="button button-ghost" type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+  </section>
 
   <section class="hero-card">
     <span class="hero-eyebrow">CATÁLOGO DIGITAL 2026</span>
@@ -31,7 +62,7 @@
       <p class="catalog-count">{{ filteredProducts.length }} de {{ products.length }} productos</p>
       <div class="catalog-sort">
         <label>Ordenar:</label>
-        <select>
+        <select [(ngModel)]="selectedSort">
           <option *ngFor="let option of sortOptions" [value]="option.value">{{ option.label }}</option>
         </select>
       </div>
@@ -47,7 +78,7 @@
     <div *ngIf="!loading && filteredProducts.length > 0" class="product-grid">
       <article *ngFor="let product of filteredProducts" class="product-card" [ngClass]="product.colorClass" (click)="openProduct(product)">
         <span class="product-badge" *ngIf="product.badge">{{ product.badge }}</span>
-        <div class="product-image"></div>
+        <div class="product-image" [style.background-image]="product.imageUrl ? 'url(' + product.imageUrl + ')' : ''"></div>
         <div class="product-info">
           <span class="product-label">{{ product.label }}</span>
           <h3>{{ product.title }}</h3>
@@ -58,8 +89,8 @@
           <p class="product-stock">{{ product.stock }}</p>
           <div class="product-footer">
             <div class="product-price">
-              <strong>{{ product.price }}</strong>
-              <small *ngIf="product.oldPrice">{{ product.oldPrice }}</small>
+              <strong>{{ product.price | cop }}</strong>
+              <small *ngIf="product.oldPrice">{{ product.oldPrice | cop }}</small>
             </div>
             <button class="button button-ghost" type="button">Agregar</button>
           </div>
@@ -76,7 +107,7 @@
 
     <div class="modal-grid">
       <!-- Imagen del producto -->
-      <div class="modal-image" [ngClass]="selectedProduct.colorClass"></div>
+      <div class="modal-image" [ngClass]="selectedProduct.colorClass" [style.background-image]="selectedProduct.imageUrl ? 'url(' + selectedProduct.imageUrl + ')' : ''"></div>
 
       <!-- Info del producto -->
       <div class="modal-info">
@@ -92,8 +123,8 @@
 
         <div class="modal-pricing">
           <div class="price-group">
-            <strong class="price">{{ selectedProduct.price }}</strong>
-            <span *ngIf="selectedProduct.oldPrice" class="old-price">{{ selectedProduct.oldPrice }}</span>
+            <strong class="price">{{ selectedProduct.price | cop }}</strong>
+            <span *ngIf="selectedProduct.oldPrice" class="old-price">{{ selectedProduct.oldPrice | cop }}</span>
             <span *ngIf="selectedProduct.oldPrice" class="discount">-25%</span>
           </div>
         </div>

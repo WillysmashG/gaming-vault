@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
+import { Router } from '@angular/router';
 import { AuthService, AuthUser } from '../../services/auth.service';
 
 @Component({
@@ -13,7 +14,14 @@ import { AuthService, AuthUser } from '../../services/auth.service';
 export class DashboardComponent {
   user$: Observable<AuthUser | null>;
 
-  constructor(private authService: AuthService) {
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {
     this.user$ = this.authService.currentUser$;
+
+    setTimeout(() => {
+      this.router.navigate(['/']);
+    }, 3000);
   }
 }
