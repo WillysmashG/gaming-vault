@@ -106,7 +106,11 @@ export class HomeComponent implements OnInit {
   private parsePrice(price: string): number {
     return parseFloat(price.replace(/[^0-9.]/g, '')) || 0;
   }
+  private readonly rateCOP = 4100;
 
+  private parsePriceCOP(price: string): number {
+    return Math.round(this.parsePrice(price) * this.rateCOP);
+  }
   get filteredProducts(): Product[] {
     const normalizedTerm = this.searchTerm.trim().toLowerCase();
 
@@ -119,7 +123,7 @@ export class HomeComponent implements OnInit {
         product.label
       ].some((field) => field?.toLowerCase().includes(normalizedTerm));
 
-      const price = this.parsePrice(product.price);
+      const price = this.parsePriceCOP(product.price);
       const matchesMin = this.precioMin == null || price >= this.precioMin;
       const matchesMax = this.precioMax == null || price <= this.precioMax;
       const matchesRating = !this.ratingMin || parseFloat(product.rating) >= this.ratingMin;
